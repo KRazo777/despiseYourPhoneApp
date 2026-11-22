@@ -17,19 +17,15 @@ struct StatusCard: View {
                     .font(.subheadline)
                     .opacity(0.85)
             }
-            .foregroundStyle(blocking.isEmpty ? AnyShapeStyle(.primary) : AnyShapeStyle(.white))
+            .foregroundStyle(.white)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(20)
-            .background(
-                blocking.isEmpty ? AnyShapeStyle(.background) : AnyShapeStyle(Self.blockingGradient),
-                in: RoundedRectangle(cornerRadius: 20)
-            )
+            .background(blocking.isEmpty ? Self.offGradient : Self.blockingGradient, in: RoundedRectangle(cornerRadius: 20))
+            // A faint highlight along the edge and a soft glow make it feel glossy.
             .overlay {
-                if !blocking.isEmpty {
-                    RoundedRectangle(cornerRadius: 20).strokeBorder(.white.opacity(0.25), lineWidth: 1)
-                }
+                RoundedRectangle(cornerRadius: 20).strokeBorder(.white.opacity(0.25), lineWidth: 1)
             }
-            .shadow(color: blocking.isEmpty ? .clear : Self.blockingBlue.opacity(0.35), radius: 12, y: 6)
+            .shadow(color: blocking.isEmpty ? .black.opacity(0.25) : Self.blockingBlue.opacity(0.35), radius: 12, y: 6)
         }
     }
 
@@ -39,6 +35,13 @@ struct StatusCard: View {
     /// Bright blue at the top left, deepening to navy. White text reads on every part of it.
     private static let blockingGradient = LinearGradient(
         colors: [Color(red: 0x2F / 255, green: 0x66 / 255, blue: 0xDB / 255), blockingBlue, Color(red: 0x00 / 255, green: 0x2B / 255, blue: 0x87 / 255)],
+        startPoint: .topLeading,
+        endPoint: .bottomTrailing
+    )
+
+    /// Mid grey at the top left, deepening to near black. White text reads on every part of it.
+    private static let offGradient = LinearGradient(
+        colors: [Color(red: 0x5A / 255, green: 0x5A / 255, blue: 0x5E / 255), Color(red: 0x3A / 255, green: 0x3A / 255, blue: 0x3C / 255), Color(red: 0x1C / 255, green: 0x1C / 255, blue: 0x1E / 255)],
         startPoint: .topLeading,
         endPoint: .bottomTrailing
     )
