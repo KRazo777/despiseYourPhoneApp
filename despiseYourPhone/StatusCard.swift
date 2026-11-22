@@ -24,7 +24,6 @@ struct StatusCard: View {
                 blocking.isEmpty ? AnyShapeStyle(.background) : AnyShapeStyle(Self.blockingGradient),
                 in: RoundedRectangle(cornerRadius: 20)
             )
-            // A faint highlight along the edge and a soft green glow make it feel glossy.
             .overlay {
                 if !blocking.isEmpty {
                     RoundedRectangle(cornerRadius: 20).strokeBorder(.white.opacity(0.25), lineWidth: 1)
