@@ -23,9 +23,10 @@ struct StatusCard: View {
             .background(blocking.isEmpty ? Self.offGradient : Self.blockingGradient, in: RoundedRectangle(cornerRadius: 20))
             // A faint highlight along the edge and a soft glow make it feel glossy.
             .overlay {
-                RoundedRectangle(cornerRadius: 20).strokeBorder(.white.opacity(0.25), lineWidth: 1)
+                // Fainter when off, so the dark card blends into the background.
+                RoundedRectangle(cornerRadius: 20).strokeBorder(.white.opacity(blocking.isEmpty ? 0.12 : 0.25), lineWidth: 1)
             }
-            .shadow(color: blocking.isEmpty ? .black.opacity(0.25) : Self.blockingBlue.opacity(0.35), radius: 12, y: 6)
+            .shadow(color: blocking.isEmpty ? .clear : Self.blockingBlue.opacity(0.35), radius: 12, y: 6)
         }
     }
 
@@ -39,9 +40,9 @@ struct StatusCard: View {
         endPoint: .bottomTrailing
     )
 
-    /// Mid grey at the top left, deepening to near black. White text reads on every part of it.
+    /// Dark grey at the top left, fading almost to black so it blends into the background.
     private static let offGradient = LinearGradient(
-        colors: [Color(red: 0x5A / 255, green: 0x5A / 255, blue: 0x5E / 255), Color(red: 0x3A / 255, green: 0x3A / 255, blue: 0x3C / 255), Color(red: 0x1C / 255, green: 0x1C / 255, blue: 0x1E / 255)],
+        colors: [Color(red: 0x2C / 255, green: 0x2C / 255, blue: 0x2E / 255), Color(red: 0x1C / 255, green: 0x1C / 255, blue: 0x1E / 255), Color(red: 0x0E / 255, green: 0x0E / 255, blue: 0x0F / 255)],
         startPoint: .topLeading,
         endPoint: .bottomTrailing
     )
