@@ -29,9 +29,15 @@ struct GroupEditorView: View {
                     TextField("App Group Name", text: $group.name)
                 }
 
-                Section("Apps") {
+                Section {
                     BlockedAppsList(group: group)
                     Button(group.hasApps ? "Edit apps" : "Choose apps") { showingPicker = true }
+                } header: {
+                    Text("Apps")
+                } footer: {
+                    if !group.hasApps {
+                        Text("Choose at least one app to save this group.")
+                    }
                 }
 
                 ForEach(overlapping) { other in
@@ -77,7 +83,7 @@ struct GroupEditorView: View {
                         onSave(group)
                         dismiss()
                     }
-                    .disabled(group.name.trimmingCharacters(in: .whitespaces).isEmpty || !unresolved.isEmpty)
+                    .disabled(group.name.trimmingCharacters(in: .whitespaces).isEmpty || !group.hasApps || !unresolved.isEmpty)
                 }
             }
             .familyActivityPicker(isPresented: DemoMode.isOn ? .constant(false) : $showingPicker, selection: $group.selection)
@@ -92,21 +98,27 @@ struct GroupEditorView: View {
         otherGroups.filter { group.overlaps($0) }
     }
 
-    /// Shared apps still waiting for Move or Remove. A strict group's apps can't be moved.
+    /// Shared apps still waiting for Move or Remove.
     private var unresolved: [BlockGroup] {
-        overlapping.filter { !movingFrom.contains($0.id) || $0.isStrict(at: .now) }
+        overlapping.filter { !movingFrom.contains($0.id) || !canMove(from: $0) }
+    }
+
+    /// A strict group's apps are locked, and a group can't be left with no apps.
+    private func canMove(from other: BlockGroup) -> Bool {
+        !other.isStrict(at: .now) && other.removingItems(of: group).hasApps
     }
 
     private func sharedAppsSection(with other: BlockGroup) -> some View {
         let strict = other.isStrict(at: .now)
+        let movable = canMove(from: other)
         return Section {
             BlockedAppsList(group: group.shared(with: other))
-            if movingFrom.contains(other.id) && !strict {
+            if movingFrom.contains(other.id) && movable {
                 Text("Moves here when you save.")
                     .foregroundStyle(.secondary)
                 Button("Undo") { movingFrom.remove(other.id) }
             } else {
-                if !strict {
+                if movable {
                     Button("Move to this group") { movingFrom.insert(other.id) }
                 }
                 Button("Remove from this group", role: .destructive) {
@@ -116,9 +128,13 @@ struct GroupEditorView: View {
         } header: {
             Text("Already in \(other.name)")
         } footer: {
-            Text(strict
-                 ? "An app can only be in one group, and \(other.name) is in strict mode, so its apps can't move."
-                 : "An app can only be in one group.")
+            if strict {
+                Text("An app can only be in one group, and \(other.name) is in strict mode, so its apps can't move.")
+            } else if !movable {
+                Text("An app can only be in one group, and moving these would leave \(other.name) with no apps.")
+            } else {
+                Text("An app can only be in one group.")
+            }
         }
     }
 
