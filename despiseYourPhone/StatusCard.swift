@@ -17,35 +17,10 @@ struct StatusCard: View {
                     .font(.subheadline)
                     .opacity(0.85)
             }
-            .foregroundStyle(.white)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(20)
-            .background(blocking.isEmpty ? Self.offGradient : Self.blockingGradient, in: RoundedRectangle(cornerRadius: 20))
-            // A faint highlight along the edge and a soft glow make it feel glossy.
-            .overlay {
-                // Fainter when off, so the dark card blends into the background.
-                RoundedRectangle(cornerRadius: 20).strokeBorder(.white.opacity(blocking.isEmpty ? 0.12 : 0.25), lineWidth: 1)
-            }
-            .shadow(color: blocking.isEmpty ? .clear : Self.blockingBlue.opacity(0.35), radius: 12, y: 6)
+            .statusCardStyle(blocking: !blocking.isEmpty)
         }
     }
-
-    /// The accent blue, fixed so it doesn't lighten in dark mode.
-    private static let blockingBlue = Color(red: 0x00 / 255, green: 0x41 / 255, blue: 0xC2 / 255)
-
-    /// Bright blue at the top left, deepening to navy. White text reads on every part of it.
-    private static let blockingGradient = LinearGradient(
-        colors: [Color(red: 0x2F / 255, green: 0x66 / 255, blue: 0xDB / 255), blockingBlue, Color(red: 0x00 / 255, green: 0x2B / 255, blue: 0x87 / 255)],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-    )
-
-    /// Dark grey at the top left, fading almost to black so it blends into the background.
-    private static let offGradient = LinearGradient(
-        colors: [Color(red: 0x2C / 255, green: 0x2C / 255, blue: 0x2E / 255), Color(red: 0x1C / 255, green: 0x1C / 255, blue: 0x1E / 255), Color(red: 0x0E / 255, green: 0x0E / 255, blue: 0x0F / 255)],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-    )
 
     private func detail(blocking: [BlockGroup]) -> String {
         if !blocking.isEmpty {
@@ -65,4 +40,46 @@ struct StatusCard: View {
     StatusCard(groups: [])
         .padding()
         .background(Color(.systemGroupedBackground))
+}
+
+/// The look shared by status cards: the blue gradient while blocking, dark grey otherwise,
+/// with white text, a faint glossy edge, and a soft glow. Used on the home screen and a group's page.
+struct StatusCardStyle: ViewModifier {
+    let blocking: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .foregroundStyle(.white)
+            .padding(20)
+            .background(blocking ? Self.blockingGradient : Self.offGradient, in: RoundedRectangle(cornerRadius: 20))
+            // A faint highlight along the edge and a soft glow make it feel glossy.
+            .overlay {
+                // Fainter when off, so the dark card blends into the background.
+                RoundedRectangle(cornerRadius: 20).strokeBorder(.white.opacity(blocking ? 0.25 : 0.12), lineWidth: 1)
+            }
+            .shadow(color: blocking ? Self.blockingBlue.opacity(0.35) : .clear, radius: 12, y: 6)
+    }
+
+    /// The accent blue, fixed so it doesn't lighten in dark mode.
+    private static let blockingBlue = Color(red: 0x00 / 255, green: 0x41 / 255, blue: 0xC2 / 255)
+
+    /// Bright blue at the top left, deepening to navy. White text reads on every part of it.
+    private static let blockingGradient = LinearGradient(
+        colors: [Color(red: 0x2F / 255, green: 0x66 / 255, blue: 0xDB / 255), blockingBlue, Color(red: 0x00 / 255, green: 0x2B / 255, blue: 0x87 / 255)],
+        startPoint: .topLeading,
+        endPoint: .bottomTrailing
+    )
+
+    /// Dark grey at the top left, fading almost to black so it blends into the background.
+    private static let offGradient = LinearGradient(
+        colors: [Color(red: 0x2C / 255, green: 0x2C / 255, blue: 0x2E / 255), Color(red: 0x1C / 255, green: 0x1C / 255, blue: 0x1E / 255), Color(red: 0x0E / 255, green: 0x0E / 255, blue: 0x0F / 255)],
+        startPoint: .topLeading,
+        endPoint: .bottomTrailing
+    )
+}
+
+extension View {
+    func statusCardStyle(blocking: Bool) -> some View {
+        modifier(StatusCardStyle(blocking: blocking))
+    }
 }

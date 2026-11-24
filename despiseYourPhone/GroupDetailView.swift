@@ -51,9 +51,12 @@ struct GroupDetailView: View {
                     let blocking = GroupStore.isBlocking(group, at: context.date)
                     Label(GroupStatus.text(for: group, at: context.date), systemImage: blocking ? "lock.fill" : "lock.open")
                         .font(.headline)
-                        .foregroundStyle(blocking ? AnyShapeStyle(Color.appAccent) : AnyShapeStyle(.primary))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .statusCardStyle(blocking: blocking)
                 }
             }
+            .listRowInsets(EdgeInsets())
+            .listRowBackground(Color.clear)
 
             Section("Blocked Apps") {
                 BlockedAppsList(group: group)
