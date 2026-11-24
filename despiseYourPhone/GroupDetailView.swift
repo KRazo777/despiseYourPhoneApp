@@ -13,7 +13,15 @@ struct GroupDetailView: View {
     @State private var gatedAction: ProtectedAction?
     @State private var confirmedAction: ProtectedAction?
     @State private var strictChoice: Date?
+    /// The Until… or Custom… sheet, and the end time it picked, shown for confirmation once it closes.
+    @State private var strictPicker: StrictPicker?
+    @State private var pickedStrictEnd: Date?
     @Environment(\.dismiss) private var dismiss
+
+    enum StrictPicker: String, Identifiable {
+        case until, custom
+        var id: String { rawValue }
+    }
 
     enum ProtectedAction: String, Identifiable {
         case turnOff, delete
@@ -71,12 +79,14 @@ struct GroupDetailView: View {
                         .foregroundStyle(Color.appAccent)
                 } else {
                     Menu {
-                        Button("For 1 hour") { strictChoice = .now.addingTimeInterval(3600) }
-                        Button("For 4 hours") { strictChoice = .now.addingTimeInterval(4 * 3600) }
-                        Button("Until 8 AM") {
-                            strictChoice = Calendar.current.nextDate(after: .now, matching: DateComponents(hour: 8), matchingPolicy: .nextTime)
+                        ForEach(StrictModeChoice.presets, id: \.self) { minutes in
+                            Button(StrictModeChoice.label(minutes: minutes)) {
+                                strictChoice = .now.addingTimeInterval(TimeInterval(minutes * 60))
+                            }
                         }
-                        Button("For 24 hours") { strictChoice = .now.addingTimeInterval(24 * 3600) }
+                        Divider()
+                        Button("Until…") { strictPicker = .until }
+                        Button("Custom…") { strictPicker = .custom }
                     } label: {
                         // A Menu in a list only reacts to its label, so stretch it across the row.
                         Label("Turn on strict mode", systemImage: "lock.shield")
@@ -117,6 +127,16 @@ struct GroupDetailView: View {
         .sheet(item: $gatedAction, onDismiss: runConfirmedAction) { action in
             TurnOffGate(title: action.gateTitle(for: group.name)) {
                 confirmedAction = action
+            }
+        }
+        .sheet(item: $strictPicker, onDismiss: {
+            // Confirm after the sheet is gone, since an alert can't show over it.
+            strictChoice = pickedStrictEnd
+            pickedStrictEnd = nil
+        }) { picker in
+            switch picker {
+            case .until: StrictUntilSheet { pickedStrictEnd = $0 }
+            case .custom: StrictDurationSheet { pickedStrictEnd = $0 }
             }
         }
         .sheet(item: $editing) { draft in
