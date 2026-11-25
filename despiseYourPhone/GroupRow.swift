@@ -10,14 +10,16 @@ struct GroupRow: View {
             HStack(spacing: 14) {
                 Image(systemName: blocking ? "lock.fill" : "lock.open")
                     .font(.title3)
-                    .foregroundStyle(blocking ? AnyShapeStyle(Color.appAccent) : AnyShapeStyle(.secondary))
+                    .foregroundStyle(blocking ? AnyShapeStyle(.white) : AnyShapeStyle(.secondary))
                     .frame(width: 28)
                 VStack(alignment: .leading, spacing: 2) {
+                    // White on the blue card when blocking.
                     Text(group.name)
                         .font(.headline)
+                        .foregroundStyle(blocking ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
                     Text(GroupStatus.text(for: group, at: context.date))
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(blocking ? AnyShapeStyle(.white.opacity(0.85)) : AnyShapeStyle(.secondary))
                 }
             }
             .padding(.vertical, 4)

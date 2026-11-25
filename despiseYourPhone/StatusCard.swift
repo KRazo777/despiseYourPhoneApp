@@ -61,10 +61,10 @@ struct StatusCardStyle: ViewModifier {
     }
 
     /// The accent blue, fixed so it doesn't lighten in dark mode.
-    private static let blockingBlue = Color(red: 0x00 / 255, green: 0x41 / 255, blue: 0xC2 / 255)
+    static let blockingBlue = Color(red: 0x00 / 255, green: 0x41 / 255, blue: 0xC2 / 255)
 
     /// Bright blue at the top left, deepening to navy. White text reads on every part of it.
-    private static let blockingGradient = LinearGradient(
+    static let blockingGradient = LinearGradient(
         colors: [Color(red: 0x2F / 255, green: 0x66 / 255, blue: 0xDB / 255), blockingBlue, Color(red: 0x00 / 255, green: 0x2B / 255, blue: 0x87 / 255)],
         startPoint: .topLeading,
         endPoint: .bottomTrailing
@@ -76,6 +76,22 @@ struct StatusCardStyle: ViewModifier {
         startPoint: .topLeading,
         endPoint: .bottomTrailing
     )
+}
+
+/// The card behind a group on the home screen: the blocking gradient with the glossy edge
+/// while it's blocking, a plain dark card otherwise so the blue ones stand out.
+struct GroupCardBackground: View {
+    let blocking: Bool
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 18)
+        if blocking {
+            shape.fill(StatusCardStyle.blockingGradient)
+                .overlay(shape.strokeBorder(.white.opacity(0.25), lineWidth: 1))
+        } else {
+            shape.fill(Color(.secondarySystemGroupedBackground))
+        }
+    }
 }
 
 extension View {
