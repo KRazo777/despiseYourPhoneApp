@@ -11,6 +11,8 @@ struct HomeView: View {
     @State private var statusSettled = false
     @State private var newGroup: BlockGroup?
     @State private var errorMessage: String?
+    /// Ticks every minute so the group order follows schedules starting and ending.
+    @State private var now = Date.now
 
     /// Pass `groups` to show sample data (previews). Otherwise the saved groups are loaded.
     init(groups: [BlockGroup]? = nil) {
@@ -46,7 +48,7 @@ struct HomeView: View {
                 }
 
                 Section {
-                    ForEach(groups) { group in
+                    ForEach(groupsBlockingFirst) { group in
                         NavigationLink {
                             GroupDetailView(groups: $groups, id: group.id)
                         } label: {
@@ -74,6 +76,12 @@ struct HomeView: View {
                 }
             }
             .listRowSpacing(10)
+            .task {
+                while !Task.isCancelled {
+                    try? await Task.sleep(for: .seconds(60))
+                    withAnimation { now = .now }
+                }
+            }
             .navigationTitle("DespiseYourPhone")
             .sheet(item: $newGroup) { draft in
                 GroupEditorView(group: draft, isNew: true, otherGroups: groups) { saved in
@@ -105,6 +113,11 @@ struct HomeView: View {
     private var needsAccess: Bool {
         guard !ScreenTimeAccess.isApproved else { return false }
         return statusSettled || authorization.authorizationStatus != .notDetermined
+    }
+
+    /// Groups that are blocking right now come first; otherwise the saved order is kept.
+    private var groupsBlockingFirst: [BlockGroup] {
+        groups.filter { GroupStore.isBlocking($0, at: now) } + groups.filter { !GroupStore.isBlocking($0, at: now) }
     }
 
     private func sync(removed: [BlockGroup]) {
