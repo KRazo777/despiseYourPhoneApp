@@ -8,22 +8,39 @@ struct GroupRow: View {
         TimelineView(.everyMinute) { context in
             let blocking = GroupStore.isBlocking(group, at: context.date)
             HStack(spacing: 14) {
-                Image(systemName: blocking ? "lock.fill" : "lock.open")
-                    .font(.title3)
-                    .foregroundStyle(blocking ? AnyShapeStyle(.white) : AnyShapeStyle(.secondary))
-                    .frame(width: 28)
+                LockBadge(blocking: blocking)
                 VStack(alignment: .leading, spacing: 2) {
-                    // White on the blue card when blocking.
                     Text(group.name)
                         .font(.headline)
-                        .foregroundStyle(blocking ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
                     Text(GroupStatus.text(for: group, at: context.date))
                         .font(.subheadline)
-                        .foregroundStyle(blocking ? AnyShapeStyle(.white.opacity(0.85)) : AnyShapeStyle(.secondary))
+                        .foregroundStyle(.secondary)
                 }
             }
             .padding(.vertical, 4)
         }
+    }
+}
+
+/// The lock beside a group: white on the blue blocking gradient while it's blocking,
+/// a plain grey open lock otherwise so the blocking groups stand out.
+struct LockBadge: View {
+    let blocking: Bool
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 9)
+        Image(systemName: blocking ? "lock.fill" : "lock.open")
+            .font(.system(size: 15, weight: .semibold))
+            .foregroundStyle(blocking ? AnyShapeStyle(.white) : AnyShapeStyle(.secondary))
+            .frame(width: 32, height: 32)
+            .background {
+                if blocking {
+                    shape.fill(StatusCardStyle.blockingGradient)
+                        .shadow(color: StatusCardStyle.blockingBlue.opacity(0.4), radius: 4, y: 2)
+                } else {
+                    shape.fill(Color(.tertiarySystemFill))
+                }
+            }
     }
 }
 

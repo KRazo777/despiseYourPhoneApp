@@ -54,11 +54,6 @@ struct HomeView: View {
                         } label: {
                             GroupRow(group: group)
                         }
-                        // Each group is its own card, blue while it's blocking.
-                        .listRowBackground(TimelineView(.everyMinute) { context in
-                            GroupCardBackground(blocking: GroupStore.isBlocking(group, at: context.date))
-                        })
-                        .listRowSeparator(.hidden)
                     }
                     if groups.count < BlockGroup.maxCount {
                         Button {
@@ -66,8 +61,6 @@ struct HomeView: View {
                         } label: {
                             Label("New group", systemImage: "plus")
                         }
-                        .listRowBackground(GroupCardBackground(blocking: false))
-                        .listRowSeparator(.hidden)
                     }
                 } header: {
                     Text("Block groups")
@@ -75,7 +68,6 @@ struct HomeView: View {
                     Text("Each group has its own apps and its own rules.")
                 }
             }
-            .listRowSpacing(10)
             .task {
                 while !Task.isCancelled {
                     try? await Task.sleep(for: .seconds(60))

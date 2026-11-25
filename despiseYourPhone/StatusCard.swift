@@ -78,22 +78,6 @@ struct StatusCardStyle: ViewModifier {
     )
 }
 
-/// The square card behind a group on the home screen: the blocking gradient with the glossy edge
-/// while it's blocking, a plain dark card otherwise so the blue ones stand out.
-struct GroupCardBackground: View {
-    let blocking: Bool
-
-    var body: some View {
-        let shape = Rectangle()
-        if blocking {
-            shape.fill(StatusCardStyle.blockingGradient)
-                .overlay(shape.strokeBorder(.white.opacity(0.25), lineWidth: 1))
-        } else {
-            shape.fill(Color(.secondarySystemGroupedBackground))
-        }
-    }
-}
-
 extension View {
     func statusCardStyle(blocking: Bool) -> some View {
         modifier(StatusCardStyle(blocking: blocking))
