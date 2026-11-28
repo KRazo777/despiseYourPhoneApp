@@ -41,9 +41,11 @@ struct HomeView: View {
 
                 if needsAccess {
                     Section {
-                        Button("Allow Screen Time access") { requestAuthorization() }
+                        Button("Continue") { requestAuthorization() }
+                    } header: {
+                        Text("Screen Time")
                     } footer: {
-                        Text("Needed before this app can block anything.")
+                        Text("Blocking works through Screen Time, which is off for this app. You can turn it on here or anytime in Settings > Screen Time.")
                     }
                 }
 
@@ -124,14 +126,9 @@ struct HomeView: View {
         }
     }
 
+    /// Asks iOS once per tap. A "no" just leaves the note above, with no error or repeat prompt.
     private func requestAuthorization() {
-        Task {
-            do {
-                try await ScreenTimeAccess.request()
-            } catch {
-                errorMessage = error.localizedDescription
-            }
-        }
+        Task { try? await ScreenTimeAccess.request() }
     }
 }
 

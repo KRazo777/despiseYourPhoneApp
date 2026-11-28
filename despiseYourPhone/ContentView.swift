@@ -7,7 +7,6 @@ struct ContentView: View {
     /// Observed because iOS reports the status as not determined for a moment at launch,
     /// then updates it.
     @ObservedObject private var authorization = AuthorizationCenter.shared
-    @State private var errorMessage: String?
     /// False for the first moment after launch, while the status may not have loaded yet.
     @State private var statusSettled = false
 
@@ -25,22 +24,14 @@ struct ContentView: View {
                 }
         } else {
             OnboardingView { requestAccess() }
-                .alert("Something went wrong", isPresented: .constant(errorMessage != nil)) {
-                    Button("OK") { errorMessage = nil }
-                } message: {
-                    Text(errorMessage ?? "")
-                }
         }
     }
 
+    /// Whatever the answer, go on to the home screen; it explains how to turn access on later.
     private func requestAccess() {
         Task {
-            do {
-                try await ScreenTimeAccess.request()
-                hasOnboarded = true
-            } catch {
-                errorMessage = error.localizedDescription
-            }
+            try? await ScreenTimeAccess.request()
+            hasOnboarded = true
         }
     }
 }
