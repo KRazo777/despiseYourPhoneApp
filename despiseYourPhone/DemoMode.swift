@@ -71,6 +71,9 @@ struct ShieldPreview: View {
     @State private var request: TempUnlock.Request = .none
     /// Each app has its own count; the preview starts this app at none used.
     @State private var opensUsed = 0
+    /// The message, colors and picture chosen in Lock Screen settings.
+    private let appearance = ShieldAppearance.load()
+    private var theme: ShieldTheme { appearance.theme }
 
     private var opensLeft: Int? {
         group.opensPerDay.map { max(0, $0 - opensUsed) }
@@ -78,18 +81,17 @@ struct ShieldPreview: View {
 
     var body: some View {
         ZStack {
-            Color(white: ShieldCopy.backgroundWhite).ignoresSafeArea()
+            Color(uiColor: theme.background).ignoresSafeArea()
             VStack(spacing: 16) {
                 Spacer()
-                Image(systemName: ShieldCopy.iconName)
-                    .font(.system(size: ShieldCopy.iconPointSize, weight: .bold))
-                    .foregroundStyle(.white)
-                Text(ShieldCopy.title(for: appName))
+                ShieldIcon(appearance: appearance, photo: appearance.hasPhoto ? ShieldAppearance.loadPhoto() : nil)
+                Text(appearance.title(for: appName))
                     .font(.title2.bold())
-                    .foregroundStyle(.white)
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(Color(uiColor: theme.title))
                 if let subtitle = ShieldCopy.subtitle(for: group, opensLeft: opensLeft, request: request) {
                     Text(subtitle)
-                        .foregroundStyle(Color(uiColor: .lightGray))
+                        .foregroundStyle(Color(uiColor: theme.subtitle))
                         .multilineTextAlignment(.center)
                 }
                 Spacer()
@@ -98,10 +100,10 @@ struct ShieldPreview: View {
                 } label: {
                     Text(ShieldCopy.closeButton)
                         .font(.headline)
-                        .foregroundStyle(.black)
+                        .foregroundStyle(Color(uiColor: theme.buttonText))
                         .frame(maxWidth: .infinity)
                         .padding()
-                        .background(.white, in: RoundedRectangle(cornerRadius: 14))
+                        .background(Color(uiColor: theme.buttonBackground), in: RoundedRectangle(cornerRadius: 14))
                 }
                 if let title = ShieldCopy.unlockButton(for: group, opensLeft: opensLeft, request: request) {
                     if request == .none {
@@ -109,10 +111,10 @@ struct ShieldPreview: View {
                             Button(ShieldCopy.confirmUnlock) { unlockTapped() }
                             Button(ShieldCopy.cancelUnlock) { dismiss() }
                         }
-                        .foregroundStyle(Color(white: ShieldCopy.unlockWhite))
+                        .foregroundStyle(Color(uiColor: theme.unlockText))
                     } else {
                         Button(title) { cancelTapped() }
-                            .foregroundStyle(Color(white: ShieldCopy.unlockWhite))
+                            .foregroundStyle(Color(uiColor: theme.unlockText))
                     }
                 }
             }

@@ -31,6 +31,16 @@ struct HomeView: View {
                 }
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
+                // Keeps the Customize Lock Screen row close under the card.
+                .listSectionSpacing(12)
+
+                Section {
+                    NavigationLink {
+                        LockScreenSettingsView()
+                    } label: {
+                        Label("Customize Lock Screen", systemImage: "wand.and.stars")
+                    }
+                }
 
                 if DemoMode.isOn {
                     Section {
